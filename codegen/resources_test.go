@@ -492,3 +492,36 @@ func TestBuildResourcesFromDownloadedFields(t *testing.T) {
 		})
 	}
 }
+
+// TestCustomizeBaseTypeWLANRoamingAssistant pins the roaming assistant fields
+// injected into WLAN: always-sent bools, and RSSI thresholds as omitempty ints
+// decoded through emptyStringInt like every other controller int.
+func TestCustomizeBaseTypeWLANRoamingAssistant(t *testing.T) {
+	t.Parallel()
+
+	resource := NewResource("WLAN", "path")
+	customizeBaseType(resource)
+	fields := resource.BaseType().Fields
+
+	cases := map[string]struct {
+		fieldType     string
+		omitEmpty     bool
+		unmarshalType string
+	}{
+		"RoamingAssistantNaEnabled": {fieldType: "bool", omitEmpty: false, unmarshalType: ""},
+		"RoamingAssistantNaRssi":    {fieldType: "int", omitEmpty: true, unmarshalType: "emptyStringInt"},
+		"RoamingAssistant6EEnabled": {fieldType: "bool", omitEmpty: false, unmarshalType: ""},
+		"RoamingAssistant6ERssi":    {fieldType: "int", omitEmpty: true, unmarshalType: "emptyStringInt"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			f, ok := fields[name]
+			require.True(t, ok, "field %s must be injected", name)
+			assert.Equal(t, tc.fieldType, f.FieldType)
+			assert.Equal(t, tc.omitEmpty, f.OmitEmpty)
+			assert.Equal(t, tc.unmarshalType, f.CustomUnmarshalType)
+		})
+	}
+}

@@ -429,6 +429,13 @@ func customizeBaseType(resource *Resource) {
 	case resource.StructName == "WLAN":
 		// this field removed in v6, retaining for backwards compatibility
 		baseType.Fields["WLANGroupID"] = NewFieldInfo("WLANGroupID", "wlangroup_id", "string", "", "", false, false, "")
+		// Per-WLAN roaming assistant, absent from the 9.3.45 field definitions
+		// but returned by current controllers. The RSSI thresholds are negative dBm,
+		// so 0 means unset and is omitted.
+		baseType.Fields["RoamingAssistant6EEnabled"] = NewFieldInfo("RoamingAssistant6EEnabled", "roaming_assistant_6e_enabled", "bool", "", "", false, false, "")
+		baseType.Fields["RoamingAssistant6ERssi"] = NewFieldInfo("RoamingAssistant6ERssi", "roaming_assistant_6e_rssi", "int", "", "^-([7-8][0-9]|90)$", true, false, "emptyStringInt")
+		baseType.Fields["RoamingAssistantNaEnabled"] = NewFieldInfo("RoamingAssistantNaEnabled", "roaming_assistant_na_enabled", "bool", "", "", false, false, "")
+		baseType.Fields["RoamingAssistantNaRssi"] = NewFieldInfo("RoamingAssistantNaRssi", "roaming_assistant_na_rssi", "int", "", "^-([6-7][0-9]|80)$", true, false, "emptyStringInt")
 	}
 }
 
