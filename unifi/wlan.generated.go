@@ -87,6 +87,10 @@ type WLAN struct {
 	RADIUSMACaclFormat          string                     `json:"radius_macacl_format,omitempty" validate:"omitempty,oneof=none_lower hyphen_lower colon_lower none_upper hyphen_upper colon_upper"` // none_lower|hyphen_lower|colon_lower|none_upper|hyphen_upper|colon_upper
 	RADIUSProfileID             string                     `json:"radiusprofile_id,omitempty"`
 	RoamClusterID               int                        `json:"roam_cluster_id,omitempty"` // [0-9]|[1-2][0-9]|[3][0-1]|^$
+	RoamingAssistant6EEnabled   bool                       `json:"roaming_assistant_6e_enabled"`
+	RoamingAssistant6ERssi      int                        `json:"roaming_assistant_6e_rssi,omitempty"` // ^-([7-8][0-9]|90)$
+	RoamingAssistantNaEnabled   bool                       `json:"roaming_assistant_na_enabled"`
+	RoamingAssistantNaRssi      int                        `json:"roaming_assistant_na_rssi,omitempty"` // ^-([6-7][0-9]|80)$
 	RrmEnabled                  bool                       `json:"rrm_enabled"`
 	SaeAntiClogging             int                        `json:"sae_anti_clogging,omitempty"`
 	SaeGroups                   []int                      `json:"sae_groups,omitempty"`
@@ -126,18 +130,20 @@ func (dst *WLAN) UnmarshalJSON(b []byte) error {
 	aux := &struct {
 		*Alias
 
-		DTIM6E                emptyStringInt   `json:"dtim_6e"`
-		DTIMNa                emptyStringInt   `json:"dtim_na"`
-		DTIMNg                emptyStringInt   `json:"dtim_ng"`
-		GroupRekey            emptyStringInt   `json:"group_rekey"`
-		MinrateNaDataRateKbps emptyStringInt   `json:"minrate_na_data_rate_kbps"`
-		MinrateNgDataRateKbps emptyStringInt   `json:"minrate_ng_data_rate_kbps"`
-		RoamClusterID         emptyStringInt   `json:"roam_cluster_id"`
-		SaeAntiClogging       emptyStringInt   `json:"sae_anti_clogging"`
-		SaeGroups             []emptyStringInt `json:"sae_groups"`
-		SaeSync               emptyStringInt   `json:"sae_sync"`
-		VLAN                  emptyStringInt   `json:"vlan"`
-		WEPIDX                emptyStringInt   `json:"wep_idx"`
+		DTIM6E                 emptyStringInt   `json:"dtim_6e"`
+		DTIMNa                 emptyStringInt   `json:"dtim_na"`
+		DTIMNg                 emptyStringInt   `json:"dtim_ng"`
+		GroupRekey             emptyStringInt   `json:"group_rekey"`
+		MinrateNaDataRateKbps  emptyStringInt   `json:"minrate_na_data_rate_kbps"`
+		MinrateNgDataRateKbps  emptyStringInt   `json:"minrate_ng_data_rate_kbps"`
+		RoamClusterID          emptyStringInt   `json:"roam_cluster_id"`
+		RoamingAssistant6ERssi emptyStringInt   `json:"roaming_assistant_6e_rssi"`
+		RoamingAssistantNaRssi emptyStringInt   `json:"roaming_assistant_na_rssi"`
+		SaeAntiClogging        emptyStringInt   `json:"sae_anti_clogging"`
+		SaeGroups              []emptyStringInt `json:"sae_groups"`
+		SaeSync                emptyStringInt   `json:"sae_sync"`
+		VLAN                   emptyStringInt   `json:"vlan"`
+		WEPIDX                 emptyStringInt   `json:"wep_idx"`
 	}{
 		Alias: (*Alias)(dst),
 	}
@@ -153,6 +159,8 @@ func (dst *WLAN) UnmarshalJSON(b []byte) error {
 	dst.MinrateNaDataRateKbps = int(aux.MinrateNaDataRateKbps)
 	dst.MinrateNgDataRateKbps = int(aux.MinrateNgDataRateKbps)
 	dst.RoamClusterID = int(aux.RoamClusterID)
+	dst.RoamingAssistant6ERssi = int(aux.RoamingAssistant6ERssi)
+	dst.RoamingAssistantNaRssi = int(aux.RoamingAssistantNaRssi)
 	dst.SaeAntiClogging = int(aux.SaeAntiClogging)
 	dst.SaeGroups = make([]int, len(aux.SaeGroups))
 	for i, v := range aux.SaeGroups {
