@@ -705,10 +705,14 @@ func TestCustomizeBaseType(t *testing.T) {
 			},
 			absent: []string{"key", "mac", "wlangroup_id"},
 		},
-		"WLAN injects wlangroup_id": {
+		"WLAN injects wlangroup_id and roaming assistant": {
 			structName: "WLAN",
 			present: []expectedField{
 				{"wlangroup_id", "WLANGroupID", "string"},
+				{"roaming_assistant_na_enabled", "RoamingAssistantNaEnabled", "bool"},
+				{"roaming_assistant_na_rssi", "RoamingAssistantNaRssi", "int"},
+				{"roaming_assistant_6e_enabled", "RoamingAssistant6EEnabled", "bool"},
+				{"roaming_assistant_6e_rssi", "RoamingAssistant6ERssi", "int"},
 			},
 			absent: []string{"key", "ip", "mac"},
 		},
@@ -749,6 +753,29 @@ func TestCustomizeBaseType(t *testing.T) {
 				a.Nilf(fieldByJSONName(fields, jsonName), "field with json %q must not be injected for %s", jsonName, tc.structName)
 			}
 		})
+	}
+}
+
+// TestWLANRoamingAssistantRssiCodegen pins the RSSI thresholds as omitempty ints
+// decoded through emptyStringInt, like every other controller int.
+func TestWLANRoamingAssistantRssiCodegen(t *testing.T) {
+	t.Parallel()
+
+	resource := NewResource("WLAN", "path")
+	customizeBaseType(resource)
+
+	code, err := resource.GenerateCode()
+	require.NoError(t, err)
+	code = collapseSpaces(code)
+	for _, want := range []string{
+		"RoamingAssistantNaRssi int `json:\"roaming_assistant_na_rssi,omitempty\"`",
+		"RoamingAssistant6ERssi int `json:\"roaming_assistant_6e_rssi,omitempty\"`",
+		"RoamingAssistantNaRssi emptyStringInt `json:\"roaming_assistant_na_rssi\"`",
+		"RoamingAssistant6ERssi emptyStringInt `json:\"roaming_assistant_6e_rssi\"`",
+		"RoamingAssistantNaEnabled bool `json:\"roaming_assistant_na_enabled\"`",
+		"RoamingAssistant6EEnabled bool `json:\"roaming_assistant_6e_enabled\"`",
+	} {
+		assert.Contains(t, code, want)
 	}
 }
 
